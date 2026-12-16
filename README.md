@@ -1,169 +1,96 @@
-# VaultScope Client (iOS)
+# VaultScope for iOS
 
-[![Platform: iOS 17+](https://img.shields.io/badge/Platform-iOS%2017%2B-blue.svg)](https://developer.apple.com/ios/)
-[![Swift: 6.0](https://img.shields.io/badge/Swift-6.0-orange.svg)](https://swift.org)
+[![Platform: iOS 18+](https://img.shields.io/badge/Platform-iOS%2018%2B-blue.svg)](https://developer.apple.com/ios/)
+[![Swift: 6](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
 [![Build Tool: xtool](https://img.shields.io/badge/Toolchain-xtool-purple.svg)](https://xtool.org)
 [![License: Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-green.svg)](LICENSE)
 
-A native, high-performance iOS application engineered for **VaultScope Cloud Customers**, built with **Swift 6**, **SwiftUI**, and [xtool](https://xtool.org). 
+The native VaultScope app for iPhone and iPad. It manages everything in your VaultScope customer dashboard, except ordering and paying, which stay on [vaultscope.de](https://vaultscope.de).
 
-Manage high-performance cloud servers, bare-metal nodes, invoices, and support tickets with hardware-grade security directly from your iPhone or iPad.
+The app is plain SwiftUI with system controls, system colors and SF Symbols, so it follows the Apple Human Interface Guidelines and picks up Dark Mode, Dynamic Type and iPad multitasking on its own.
 
----
+### Layout on every device
 
-## Highlights & Features
+Every tab is a list-detail split view (`AdaptiveSplitView` in `App/AdaptiveLayout.swift`):
 
-### 1. Obsidian Liquid Glass Aesthetic
-- **True Obsidian Backdrop (`#030304`)**: Tailored for OLED Super Retina displays with deep blacks and ultra-low battery consumption.
-- **Specular Glass Surfaces**: Translucent `.ultraThinMaterial` card surfaces with subtle rim gradients and glow highlights.
-- **Official Brand Design System**: High-DPI icon crest branding (`logo-image.png`) with clean typography hierarchy.
+- **iPhone, folded iPhone Duo, narrow multitasking windows:** one navigation stack.
+- **iPad and wide windows:** list and detail side by side.
+- **Open iPhone Duo (iOS 27.1+):** list and detail side by side, with the column boundary on the fold and content kept clear of it. The fold comes from SwiftUI's reserved regions (`GeometryProxy.reservedRegions(kind: .division)`), not from device names or screen sizes. Sign-in and the lock screen keep their content off the fold too.
 
-### 2. Built-in Interactive SFTP Client
-- **Direct Remote Server Access**: Connects to running cloud instances via SFTP credentials.
-- **Path Navigation**: Breadcrumb directory navigation with instant search and filtering.
-- **File Management**: Create files, create directories, view permissions, and delete remote files.
-- **Integrated Code & Text Editor**: In-app full-screen monospace editor with "Save to Server" synchronization.
-- **iOS Share Sheet Export**: AirDrop, share, or download remote server files directly to your device.
+## What you can do
 
-### 3. Hardware-Enforced Security & Biometrics
-- **Apple Secure Enclave Storage**: Authentication JWT tokens and session secrets stored in hardware Keychain with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`.
-- **Biometric Locking**: Face ID, Touch ID, and Optic ID biometric gates on app launch and resumption.
-- **Automatic Passcode Fallback**: Seamless fallback to system device passcode on biometric lockout or user request.
-- **Privacy Shield**: Immediate obsidian masking in the iOS App Switcher to prevent sensitive infrastructure telemetry exposure.
+| Area | Features |
+|---|---|
+| **Home** | Needs-attention list (overdue invoices, suspended or ending services, tickets waiting for you), service counts, billing summary, recent activity |
+| **Cloud VPS** | Status, specs, power (start, stop, restart, force stop), root credentials, rename, reinstall, cancel and resume |
+| **Dedicated servers** | Everything above plus IPMI / remote console access |
+| **OCD apps and game servers** | Power, live logs, environment variables, Compose file, domains and server addresses (with DNS verification), databases, version and updates, groups, export bundle |
+| **App hosting** | Groups (create, rename, start and stop together), your own nodes (add over SSH, verify, remove) |
+| **SFTP storage** | Connection details and credentials, quota |
+| **Support** | Tickets, live replies, photo attachments, related service |
+| **Account** | Profile and VAT check, password, two-factor authentication with recovery codes, passkeys (list and remove), file access password, billing overview, invoices with PDF, billing emails, activity log, API keys with presets, Discord status, data export, account deletion |
+| **App** | Face ID / Touch ID lock, keychain-stored session |
 
-### 4. Cloud Infrastructure Management
-- **Lifecycle Control**: Graceful ACPI reboot, hard reset, startup, graceful shutdown, and server termination safeguards.
-- **Live Metrics**: Real-time CPU and RAM sparklines with 1-tap SSH connection string copying.
-- **Instant Deployment**: Browse VPS, Dedicated Bare-Metal, and ODP edge containers with interactive datacenter selection and OS image provisioning.
+### Deliberately not in the app
 
-### 5. Billing & Support
-- **Itemized Invoices**: Track pending balances, paid invoices, and VAT breakdown.
-- **Direct Engineer Support**: Multi-state ticket threads with live status tracking and reply composer.
+- **Ordering and payments.** Open invoices link to the website.
+- **Adding passkeys** and **linking Discord.** Both need a browser or app entitlements that sideloaded apps don't have. Use the website, then manage them in the app.
+- **VPS VNC console.**
 
----
+## Requirements
 
-## Project Structure
+- iOS 18 or newer
+- To build: Swift 6 and [xtool](https://xtool.org) with the Darwin SDK (see below). No Mac or Xcode installation is needed.
 
-```text
-User-App/
-├── Package.swift               # Swift 6 package manifest (iOS 17+)
-├── xtool.yml                   # xtool configuration, bundleID, iconPath, and infoPath
-├── Info.plist                  # Privacy permissions & Face ID usage description
-├── xtool.sh                    # Automated build, sign, and device deployment script
-├── AppIcon.png                 # 1024x1024 master application icon
-├── LICENSE                     # PolyForm Noncommercial License 1.0.0
-├── Sources/
-│   └── UserApp/
-│       ├── UserAppApp.swift    # Application entry point
-│       ├── RootView.swift      # TabView navigation & lock screen controller
-│       ├── Theme/              # Obsidian Liquid Glass theme definitions
-│       │   └── VaultTheme.swift
-│       ├── Core/               # Core infrastructure, security & networking
-│       │   ├── Security/       # Keychain, Biometrics, and PrivacyShield
-│       │   └── Networking/     # Live VAMOS REST API client & session manager
-│       ├── Models/             # Strongly-typed Sendable Swift models
-│       ├── Repositories/       # Auth, Services, Billing, Tickets repositories
-│       ├── Services/           # Reactive state container (AppState)
-│       ├── Components/         # Reusable UI cards, pills, and sparklines
-│       └── Views/              # Views (Dashboard, Services, SFTP, Invoices, Account)
-└── Resources/                  # High-resolution logos and icons
+## Build
+
+```bash
+./xtool.sh check      # verify the toolchain
+./xtool.sh build      # compile
+./xtool.sh package    # produce xtool/VaultScope.ipa (unsigned)
 ```
 
----
+The IPA is **unsigned**. Install it with [Sideloadly](https://sideloadly.io), [AltStore](https://altstore.io) / SideStore, or [TrollStore](https://github.com/opa334/TrollStore), which sign it with your own Apple ID or bypass signing.
 
-## Installation & Deployment Guide
+To sign and install directly with xtool:
 
-This repository includes [`xtool.sh`](xtool.sh), an automated command-line tool that orchestrates building, signing, and deploying directly to iOS hardware without needing macOS or Xcode.
-
-### Prerequisites
-
-1. **Linux / WSL2 or macOS**
-2. **Swift 6 Toolchain**:
-   ```bash
-   curl -sSL https://download.swift.org/swiftly_installer.sh | bash
-   swiftly install latest
-   ```
-3. **xtool**:
-   Follow instructions at [xtool.org](https://xtool.org) to install the `xtool` binary.
-4. **libimobiledevice & usbmuxd** (for USB device deployment):
-   ```bash
-   sudo apt-get update && sudo apt-get install -y usbmuxd libimobiledevice6 ideviceinstaller
-   ```
-
----
-
-### Using `xtool.sh`
-
-The [`xtool.sh`](xtool.sh) helper streamlines the entire lifecycle:
-
-#### 1. Validate Environment
-Check that your toolchain, daemons, and connected devices are recognized:
 ```bash
-./xtool.sh check
-```
-
-#### 2. Debug Build
-Compile the Swift codebase:
-```bash
-./xtool.sh build
-```
-
-#### 3. Produce Signed IPA
-Compile, embed entitlements, code-sign with your local provisioning profile, and generate `xtool/UserApp.ipa`:
-```bash
-./xtool.sh package
-```
-
-#### 4. Install onto Connected iPhone
-Deploy the compiled and signed IPA to your device:
-```bash
-./xtool.sh install
-# Or specify a target UDID:
-./xtool.sh install 00008150-000269992144C01C
-```
-
-#### 5. One-Shot Build & Run Pipeline
-Build, code-sign, and deploy in one automated step:
-```bash
+xtool auth login
 ./xtool.sh run
 ```
 
----
+### One-time xtool setup on Linux or WSL
 
-### Deploying via WSL2 (Windows Host)
+1. Install a Swift 6 toolchain (for example with [swiftly](https://github.com/swiftlang/swiftly)) and [xtool](https://xtool.org).
+2. Install the Darwin SDK from an Xcode download: `xtool sdk install /path/to/Xcode.xip --slim`
 
-If you are developing inside Windows Subsystem for Linux (WSL2):
+## Project layout
 
-1. **Attach your iPhone from Windows PowerShell (Administrator)**:
-   ```powershell
-   usbipd list
-   usbipd attach --wsl --busid <busid-of-iphone>
-   ```
-2. **In WSL2 terminal**:
-   ```bash
-   ./xtool.sh run
-   ```
-3. **First-time Trust**:
-   On your iPhone, navigate to **Settings -> General -> VPN & Device Management**, tap your developer certificate, and select **Trust**.
-
----
-
-## API Configuration
-
-By default, the client communicates directly with the live VaultScope production gateway:
 ```text
-https://api.vaultscope.de
+VaultScope-iOS/
+├── Package.swift          Swift package (iOS 18, Swift 6 language mode)
+├── xtool.yml              Bundle id and icon for xtool
+├── Info.plist             Display name, Face ID usage text
+├── AppIcon.png            1024 px app icon
+├── xtool.sh               Build and install helper
+└── Sources/VaultScope/
+    ├── Core/              API client, Keychain, formatting, ticket live stream
+    ├── Models/            Decodable API models
+    ├── App/               Entry point, root tabs, session model, theme
+    └── Features/
+        ├── Auth/  Home/  Services/  OCD/  Support/  Account/
 ```
 
-To test against an internal development API or local staging server, navigate to the **Account** tab in the app, update the **API Endpoint URL**, and tap **Test Connection**.
+## How it talks to VaultScope
 
----
+The app uses the same customer API as the website (`https://api.vaultscope.de`). It signs in with email or username, password and, if enabled, a two-factor code. The token is kept in the Keychain, is only sent as a bearer header, and is dropped when the server says the session ended. Live ticket updates use a single-use stream ticket, so the token never appears in a URL.
+
+Changing your password or two-factor setting ends every session on purpose, including the one in the app. It asks you to sign in again.
+
+## Releases
+
+`.github/workflows/release.yml` builds the IPA on a macOS runner and attaches it to a GitHub release when you push a `v*` tag. It has not been run yet, so check the first run.
 
 ## License
 
-This project is licensed under the **PolyForm Noncommercial License 1.0.0**.
-
-- **Permitted**: Personal use, server monitoring, academic research, education, security audits, and contributing back to VaultScope.
-- **Prohibited**: Commercial exploitation, charging subscription fees, selling modified versions, or using as part of a commercial product without explicit written consent.
-
-See the full [LICENSE](LICENSE) file for complete legal terms.
+[PolyForm Noncommercial 1.0.0](LICENSE)

@@ -3,22 +3,22 @@
 import PackageDescription
 
 let package = Package(
-    name: "UserApp",
+    name: "VaultScope",
     platforms: [
-        .iOS(.v17),
-        .macOS(.v14),
+        .iOS(.v18),
+        .macOS(.v15),
     ],
     products: [
         .library(
-            name: "UserApp",
-            targets: ["UserApp"]
+            name: "VaultScope",
+            targets: ["VaultScope"]
         ),
     ],
     targets: [
         .target(
-            name: "UserApp",
+            name: "VaultScope",
             resources: [
-                .process("Resources")
+                .process("Resources"),
             ]
         ),
     ]

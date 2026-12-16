@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# VaultScope Client iOS - Build & Deployment Utility (xtool.sh)
+# VaultScope for iOS - Build & Deployment Utility (xtool.sh)
 # ==============================================================================
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-APP_NAME="VaultScope Client"
-IPA_PATH="$SCRIPT_DIR/xtool/UserApp.ipa"
+APP_NAME="VaultScope"
+IPA_PATH="$SCRIPT_DIR/xtool/VaultScope.ipa"
 
 print_header() {
     echo "========================================================"
@@ -51,11 +51,18 @@ cmd_build() {
     echo "[SUCCESS] Build finished successfully."
 }
 
+# Builds an UNSIGNED .ipa (re-sign it with Sideloadly, AltStore or TrollStore).
+# Pass --sign to sign it with your own Apple Developer account (needs `xtool auth login`).
 cmd_package() {
     print_header
     check_prereqs
-    echo "[INFO] Building and signing $APP_NAME (.ipa)..."
-    xtool dev build --sign --ipa
+    if [ "$1" = "--sign" ]; then
+        echo "[INFO] Building and signing $APP_NAME (.ipa)..."
+        xtool dev build -c release --sign --ipa
+    else
+        echo "[INFO] Building unsigned $APP_NAME (.ipa)..."
+        xtool dev build -c release --ipa
+    fi
     echo "[SUCCESS] Packaged: $IPA_PATH"
 }
 
@@ -66,7 +73,7 @@ cmd_install() {
 
     if [ ! -f "$IPA_PATH" ]; then
         echo "[INFO] IPA not found. Building signed package first..."
-        cmd_package
+        cmd_package --sign
     fi
 
     local target_udid="$1"
@@ -85,7 +92,7 @@ cmd_run() {
     check_prereqs
     start_usbmuxd
     echo "[INFO] Running full build, sign, and install pipeline..."
-    xtool dev build --sign --ipa
+    xtool dev build -c release --sign --ipa
     if [ -n "$1" ]; then
         xtool install --udid "$1" "$IPA_PATH"
     else
@@ -115,7 +122,7 @@ cmd_help() {
     echo ""
     echo "Commands:"
     echo "  build               Compile the Swift package for debugging"
-    echo "  package             Compile, code-sign, and produce UserApp.ipa"
+    echo "  package [--sign]    Produce an unsigned VaultScope.ipa (--sign signs it with your Apple ID)"
     echo "  install [udid]      Install the existing IPA onto connected device"
     echo "  run [udid]          Complete pipeline: build, sign, and deploy"
     echo "  check               Validate toolchain prerequisites and list devices"
@@ -131,7 +138,7 @@ case "${1:-run}" in
         cmd_build
         ;;
     package)
-        cmd_package
+        cmd_package "$2"
         ;;
     install)
         cmd_install "$2"
