@@ -25,6 +25,12 @@ struct ServicesView: View {
             }
             .id(selection)
         }
+        .onChange(of: app.pendingLink, initial: true) { _, link in
+            guard case .service(let id) = link else { return }
+            selection = .service(id)
+            app.pendingLink = nil
+            Task { await services.load() }
+        }
         .environment(\.serviceRemoved, ServiceRemovedAction { id in
             if selection == .service(id) { selection = nil }
             Task { await services.load() }

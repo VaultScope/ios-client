@@ -29,6 +29,7 @@ Every tab is a list-detail split view (`AdaptiveSplitView` in `App/AdaptiveLayou
 | **SFTP storage** | Connection details and credentials, quota |
 | **Support** | Tickets, live replies, photo attachments, related service |
 | **Account** | Profile and VAT check, password, two-factor authentication with recovery codes, passkeys (list and remove), file access password, billing overview, invoices with PDF, billing emails, activity log, API keys with presets, Discord status, data export, account deletion |
+| **Notifications** | Support replies, services that become ready, are suspended or end, new and overdue invoices. VaultScope has no push service for customers, so the app checks in a background refresh (`Core/AccountWatch.swift`) and posts local notifications; iOS decides how often. Tapping one opens the ticket, service or billing. Can be turned off in App Settings. |
 | **App** | Face ID / Touch ID lock, keychain-stored session |
 
 ### Deliberately not in the app

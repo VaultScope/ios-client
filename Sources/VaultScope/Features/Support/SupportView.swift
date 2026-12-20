@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SupportView: View {
+    @Environment(AppModel.self) private var app
     @State private var tickets: Resource<[Ticket]>
     @State private var selection: String?
     @State private var showNew = false
@@ -18,6 +19,12 @@ struct SupportView: View {
                     .navigationDestination(for: Service.self) { ServiceDetailView(service: $0) }
             }
             .id(selection)
+        }
+        .onChange(of: app.pendingLink, initial: true) { _, link in
+            guard case .ticket(let id) = link else { return }
+            selection = id
+            app.pendingLink = nil
+            Task { await tickets.load() }
         }
         .sheet(isPresented: $showNew) {
             NewTicketView { created in

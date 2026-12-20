@@ -1,14 +1,27 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct VaultScopeApp: App {
-    @State private var model = AppModel()
+    @State private var model: AppModel
+    private let notificationRouter: NotificationRouter
+
+    init() {
+        let model = AppModel()
+        _model = State(initialValue: model)
+        notificationRouter = NotificationRouter { link in model.open(link) }
+        UNUserNotificationCenter.current().delegate = notificationRouter
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(model)
                 .tint(Color.brand)
+        }
+        .backgroundTask(.appRefresh(AccountWatch.taskIdentifier)) {
+            AccountWatch.schedule()
+            await AccountWatch.check()
         }
     }
 }
@@ -37,7 +50,10 @@ struct RootView: View {
         .animation(.default, value: app.phase)
         .task { await app.start() }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .background { app.lockIfNeeded() }
+            if newPhase == .background {
+                app.lockIfNeeded()
+                if app.phase == .signedIn { AccountWatch.schedule() }
+            }
         }
     }
 }
@@ -70,18 +86,22 @@ struct LockView: View {
 }
 
 struct MainTabs: View {
+    @Environment(AppModel.self) private var app
+
     var body: some View {
-        TabView {
-            Tab("Home", systemImage: "house") {
+        @Bindable var app = app
+
+        TabView(selection: $app.selectedTab) {
+            Tab("Home", systemImage: "house", value: AppModel.Tab.home) {
                 HomeView()
             }
-            Tab("Services", systemImage: "server.rack") {
+            Tab("Services", systemImage: "server.rack", value: AppModel.Tab.services) {
                 ServicesView()
             }
-            Tab("Support", systemImage: "lifepreserver") {
+            Tab("Support", systemImage: "lifepreserver", value: AppModel.Tab.support) {
                 SupportView()
             }
-            Tab("Account", systemImage: "person.crop.circle") {
+            Tab("Account", systemImage: "person.crop.circle", value: AppModel.Tab.account) {
                 AccountView()
             }
         }

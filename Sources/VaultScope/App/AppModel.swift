@@ -1,6 +1,7 @@
 import Foundation
 import LocalAuthentication
 import Observation
+import UserNotifications
 
 enum BiometricAuth {
     /// "Face ID", "Touch ID", "Optic ID", or "Passcode" when no biometry is enrolled.
@@ -35,13 +36,31 @@ final class AppModel {
         case launching, signedOut, signedIn
     }
 
-    private static let tokenAccount = "session-token"
+    enum Tab: Hashable {
+        case home, services, support, account
+    }
+
+    nonisolated static let tokenAccount = "session-token"
     private static let lockKey = "appLockEnabled"
 
     var phase: Phase = .launching
     var profile: Profile?
     var isLocked = false
     private(set) var products: [String: Product] = [:]
+    var selectedTab: Tab = .home
+    /// A screen to open, set by a tapped notification. The tab that shows it clears it.
+    var pendingLink: DeepLink?
+
+    var notificationsEnabled: Bool = AccountWatch.isEnabled {
+        didSet {
+            AccountWatch.isEnabled = notificationsEnabled
+            if notificationsEnabled {
+                AccountWatch.schedule()
+            } else {
+                AccountWatch.reset()
+            }
+        }
+    }
 
     var appLockEnabled: Bool = UserDefaults.standard.bool(forKey: AppModel.lockKey) {
         didSet { UserDefaults.standard.set(appLockEnabled, forKey: Self.lockKey) }
@@ -68,6 +87,7 @@ final class AppModel {
         phase = .signedIn
         await refreshProfile()
         await loadCatalog()
+        await AccountWatch.requestAuthorizationIfNeeded()
     }
 
     // MARK: Session
@@ -79,6 +99,7 @@ final class AppModel {
         phase = .signedIn
         await refreshProfile()
         await loadCatalog()
+        await AccountWatch.requestAuthorizationIfNeeded()
     }
 
     func signOut() async {
@@ -96,7 +117,22 @@ final class AppModel {
         Task { await APIClient.shared.setToken(nil) }
         profile = nil
         isLocked = false
+        selectedTab = .home
+        pendingLink = nil
+        AccountWatch.reset()
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         phase = .signedOut
+    }
+
+    /// Opens the screen a tapped notification is about.
+    func open(_ link: DeepLink) {
+        guard phase == .signedIn else { return }
+        switch link {
+        case .ticket: selectedTab = .support
+        case .service: selectedTab = .services
+        case .billing: selectedTab = .account
+        }
+        pendingLink = link
     }
 
     func refreshProfile() async {

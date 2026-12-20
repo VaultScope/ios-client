@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 /// Permission catalogue. Mirrors the website's `apiKeyPermissions.ts` and the API's `permissions.rs`.
 enum KeyPermissions {
@@ -552,6 +553,8 @@ private struct DeleteAccountSheet: View {
 
 struct AppSettingsView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var notificationStatus: UNAuthorizationStatus?
 
     var body: some View {
         @Bindable var app = app
@@ -561,6 +564,23 @@ struct AppSettingsView: View {
                 Toggle("Require \(BiometricAuth.methodName)", isOn: $app.appLockEnabled)
             } footer: {
                 Text("Ask for \(BiometricAuth.methodName) whenever you open VaultScope.")
+            }
+
+            Section {
+                Toggle("Notifications", isOn: $app.notificationsEnabled)
+                if app.notificationsEnabled, notificationStatus == .denied {
+                    Button("Allow in Settings") {
+                        if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    }
+                }
+            } footer: {
+                if app.notificationsEnabled, notificationStatus == .denied {
+                    Text("Notifications are turned off for VaultScope in Settings.")
+                } else {
+                    Text("VaultScope checks your account in the background and tells you when support replies, a service is ready, suspended or ends, or an invoice is due or overdue. iOS decides how often the check runs.")
+                }
             }
 
             Section {
@@ -575,11 +595,25 @@ struct AppSettingsView: View {
         }
         .navigationTitle("App Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: scenePhase) { await refreshNotificationStatus() }
+        .onChange(of: app.notificationsEnabled) { _, enabled in
+            guard enabled else { return }
+            Task {
+                if await AccountWatch.authorizationStatus() == .notDetermined {
+                    _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+                }
+                await refreshNotificationStatus()
+            }
+        }
+    }
+
+    private func refreshNotificationStatus() async {
+        notificationStatus = await AccountWatch.authorizationStatus()
     }
 
     private static var versionText: String {
         let info = Bundle.main.infoDictionary
-        let version = info?["CFBundleShortVersionString"] as? String ?? "2.0.0"
+        let version = info?["CFBundleShortVersionString"] as? String ?? "2.1.0"
         let build = info?["CFBundleVersion"] as? String
         return build.map { "\(version) (\($0))" } ?? version
     }

@@ -18,6 +18,11 @@ struct AccountView: View {
             }
             .id(selection)
         }
+        .onChange(of: app.pendingLink, initial: true) { _, link in
+            guard link == .billing else { return }
+            selection = .billing
+            app.pendingLink = nil
+        }
     }
 
     private var sidebar: some View {
