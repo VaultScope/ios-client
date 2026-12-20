@@ -1,8 +1,7 @@
 name: Build & Release IPA
 
-# NOTE: this workflow has not been run since the app was rebuilt. The app itself builds
-# locally with `xtool dev build --ipa` (see README); the CI steps that install xtool on the
-# macOS runner are unverified, so check the first run.
+# The app uses iOS 27.1 APIs (fold detection for the iPhone Duo), so it needs Xcode 27.1 or newer.
+# GitHub's macOS 15 and 26 images stop at Xcode 26.x; the `xcode-27` image has Xcode 27.
 
 on:
   push:
@@ -13,7 +12,7 @@ on:
       tag_name:
         description: 'Release tag (e.g. v2.0.0)'
         required: false
-        default: 'v2.0.0'
+        default: 'v2.1.0'
 
 permissions:
   contents: write
@@ -21,7 +20,7 @@ permissions:
 jobs:
   build-and-release:
     name: Build VaultScope IPA
-    runs-on: macos-15
+    runs-on: xcode-27
 
     steps:
       - name: Checkout
@@ -30,7 +29,7 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: 'latest-stable'
+          xcode-version: '27.2'
 
       - name: Install xtool
         run: |
@@ -47,26 +46,34 @@ jobs:
           shasum -a 256 VaultScope.ipa > VaultScope.ipa.sha256
           echo "Built VaultScope.ipa ($(du -h VaultScope.ipa | cut -f1))"
 
+      - name: Write default release notes
+        run: |
+          cat > release-notes.md <<'NOTES'
+          ### VaultScope for iPhone and iPad
+
+          The VaultScope customer dashboard as a native app: services (VPS, dedicated servers, OCD apps, game servers, SFTP storage), support tickets, billing and invoices, and account security. Ordering and payments stay on vaultscope.de.
+
+          Requires iOS 18 or newer.
+
+          #### Install
+          The IPA is **unsigned**. Sign and install it with one of:
+          1. **Sideloadly**: connect your device and drop in `VaultScope.ipa`.
+          2. **AltStore / SideStore**: My Apps, then +, then pick `VaultScope.ipa`.
+          3. **TrollStore**: open `VaultScope.ipa` with TrollStore.
+
+          Check `VaultScope.ipa.sha256` to verify the download.
+          NOTES
+
+      # Creates the release with the default notes, or, when it already exists (for example made by hand
+      # with its own notes), only replaces the IPA files and leaves the notes alone.
       - name: Create or update GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.tag_name || 'v2.0.0' }}
-          name: VaultScope ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.tag_name || 'v2.0.0' }}
-          generate_release_notes: true
-          files: |
-            VaultScope.ipa
-            VaultScope.ipa.sha256
-          body: |
-            ### VaultScope for iPhone and iPad
-
-            The VaultScope customer dashboard as a native app: services (VPS, dedicated servers, OCD apps, game servers, SFTP storage), support tickets, billing and invoices, and account security. Ordering and payments stay on vaultscope.de.
-
-            Requires iOS 18 or newer.
-
-            #### Install
-            The IPA is **unsigned**. Sign and install it with one of:
-            1. **Sideloadly**: connect your device and drop in `VaultScope.ipa`.
-            2. **AltStore / SideStore**: My Apps, then +, then pick `VaultScope.ipa`.
-            3. **TrollStore**: open `VaultScope.ipa` with TrollStore.
-
-            Check `VaultScope.ipa.sha256` to verify the download.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.tag_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" VaultScope.ipa VaultScope.ipa.sha256 --clobber
+          else
+            gh release create "$TAG" VaultScope.ipa VaultScope.ipa.sha256 \
+              --title "VaultScope for iOS $TAG" --notes-file release-notes.md --verify-tag
+          fi
