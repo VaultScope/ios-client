@@ -162,7 +162,7 @@ struct Passkey: Identifiable, Decodable, Sendable, Hashable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(String.self, forKey: .id)
-        name = c.text(.name, "Passkey")
+        name = c.text(.name, String(localized: "Passkey"))
         createdAt = c.timestamp(.createdAt)
         lastUsedAt = c.timestamp(.lastUsedAt)
     }

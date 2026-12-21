@@ -141,7 +141,7 @@ struct ServiceInfoSection: View {
                 ValueRow("Trial Ends", ends.shortDate)
             }
             if service.orderState != "active", !service.orderState.isEmpty {
-                ValueRow("Order", service.orderState.humanized)
+                ValueRow("Order", service.orderState.displayText)
             }
             if let note = service.orderStateNote {
                 Text(note).font(.footnote).foregroundStyle(.secondary)
@@ -155,7 +155,7 @@ struct ServiceInfoSection: View {
 
 /// A password shown masked until the user reveals it. Fetched on demand.
 struct SecretRow: View {
-    let label: String
+    let label: LocalizedStringKey
     let load: () async throws -> String?
 
     @State private var secret: String?
@@ -169,7 +169,7 @@ struct SecretRow: View {
                 if isLoading {
                     ProgressView()
                 } else {
-                    Text(isRevealed ? (secret ?? "Not available") : "••••••••••")
+                    Text(isRevealed ? (secret ?? String(localized: "Not available")) : "••••••••••")
                         .font(.body.monospaced())
                         .textSelection(.enabled)
                 }

@@ -1,0 +1,3 @@
+/* Berechtigungsabfragen */
+"NSFaceIDUsageDescription" = "VaultScope verwendet Face ID, um die App zu entsperren und Ihr Konto zu schützen.";
+"NSPhotoLibraryUsageDescription" = "Wählen Sie Screenshots oder Fotos aus, die Sie an Support-Tickets anhängen möchten.";

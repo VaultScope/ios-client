@@ -158,13 +158,13 @@ private struct DomainRow: View {
             }
             HStack(spacing: 6) {
                 StatusLabel(
-                    title: domain.dnsVerified ? "Verified" : "Needs DNS Setup",
+                    title: domain.dnsVerified ? String(localized: "Verified") : String(localized: "Needs DNS Setup"),
                     tone: domain.dnsVerified ? .good : .warning
                 )
                 if domain.isPrimary {
                     Text("· Primary")
                 }
-                Text("· \(domain.isCustom ? "Custom" : "Subdomain")")
+                Text(domain.isCustom ? "· Custom Domain" : "· Subdomain")
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)

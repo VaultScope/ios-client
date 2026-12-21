@@ -15,7 +15,7 @@ struct OcdGroup: Identifiable, Sendable, Hashable {
     init?(json: JSONValue) {
         guard let id = json["id"].text else { return nil }
         self.id = id
-        name = json["name"].text ?? "Group"
+        name = json["name"].text ?? String(localized: "Group")
         description = json["description"].text ?? ""
         targetType = json["target_type"].text ?? ""
         targetNodeId = json["target_node_id"].text
@@ -38,7 +38,7 @@ struct OcdNode: Identifiable, Sendable, Hashable {
     init?(json: JSONValue) {
         guard let id = json["id"].text else { return nil }
         self.id = id
-        name = json["name"].text ?? "Node"
+        name = json["name"].text ?? String(localized: "Node")
         nodeType = json["node_type"].text ?? ""
         hostIP = json["host_ip"].text ?? ""
         sshPort = json["ssh_port"].int ?? 22
@@ -137,7 +137,7 @@ struct OcdDatabases: Sendable {
             guard let id = item["id"].int else { return nil }
             return DatabaseHost(
                 id: id,
-                name: item["name"].text ?? "Host \(id)",
+                name: item["name"].text ?? String(localized: "Host \(id)"),
                 host: item["host"].text ?? "",
                 port: item["port"].int ?? 3306
             )
@@ -188,8 +188,8 @@ struct OcdRuntime: Sendable {
     var isOffline: Bool { ["offline", "stopped"].contains(state ?? "") }
 
     var stateTitle: String {
-        guard let state else { return "Unknown" }
-        return state.humanized
+        guard let state else { return String(localized: "Unknown", comment: "Status") }
+        return state.displayText
     }
 }
 

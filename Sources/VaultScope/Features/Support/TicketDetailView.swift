@@ -39,7 +39,7 @@ struct TicketDetailView: View {
                         LabeledContent("Status") {
                             StatusLabel(title: current.statusTitle, tone: current.tone)
                         }
-                        ValueRow("Priority", current.priority.humanized)
+                        ValueRow("Priority", current.priority.displayText)
                         if !current.number.isEmpty { ValueRow("Ticket", current.number, monospaced: true) }
                         if let service = data.relatedService {
                             NavigationLink(value: service) {
@@ -169,7 +169,7 @@ struct TicketDetailView: View {
     private func send() async {
         isSending = true
         defer { isSending = false }
-        let text = reply.trimmed.isEmpty ? "(image attached)" : reply.trimmed
+        let text = reply.trimmed.isEmpty ? String(localized: "(image attached)") : reply.trimmed
         do {
             let message = try await APIClient.shared.reply(ticketID: ticket.id, content: text, attachments: attachments)
             if !liveMessages.contains(where: { $0.id == message.id }) { liveMessages.append(message) }
@@ -194,7 +194,7 @@ struct TicketDetailView: View {
             do {
                 guard let raw = try await item.loadTransferable(type: Data.self),
                       let jpeg = ImagePreparation.jpeg(from: raw) else {
-                    errorMessage = "That photo couldn't be read."
+                    errorMessage = String(localized: "That photo couldn't be read.")
                     continue
                 }
                 let name = "photo-\(attachments.count + index + 1).jpg"

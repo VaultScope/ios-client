@@ -8,23 +8,23 @@ enum ServiceKind: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .vps: return "Cloud VPS"
-        case .dedicated: return "Dedicated Server"
-        case .ocd: return "App"
-        case .game: return "Game Server"
-        case .storage: return "SFTP Storage"
-        case .other: return "Other"
+        case .vps: return String(localized: "Cloud VPS")
+        case .dedicated: return String(localized: "Dedicated Server")
+        case .ocd: return String(localized: "App")
+        case .game: return String(localized: "Game Server")
+        case .storage: return String(localized: "SFTP Storage")
+        case .other: return String(localized: "Other")
         }
     }
 
     var pluralTitle: String {
         switch self {
-        case .vps: return "Cloud VPS"
-        case .dedicated: return "Dedicated Servers"
-        case .ocd: return "Apps"
-        case .game: return "Game Servers"
-        case .storage: return "SFTP Storage"
-        case .other: return "Other"
+        case .vps: return String(localized: "Cloud VPS")
+        case .dedicated: return String(localized: "Dedicated Servers")
+        case .ocd: return String(localized: "Apps")
+        case .game: return String(localized: "Game Servers")
+        case .storage: return String(localized: "SFTP Storage")
+        case .other: return String(localized: "Other")
         }
     }
 
@@ -134,12 +134,12 @@ struct Service: Identifiable, Decodable, Sendable, Hashable {
     var displayName: String {
         if !name.trimmed.isEmpty { return name }
         if !hostname.isEmpty { return hostname }
-        return "Service \(id.prefix(8))"
+        return String(localized: "Service \(String(id.prefix(8)))")
     }
 
     var statusTitle: String {
-        if cancelAtPeriodEnd, !isTerminated { return "Cancelling" }
-        return status.humanized
+        if cancelAtPeriodEnd, !isTerminated { return String(localized: "Cancelling", comment: "Status of a service that ends at the end of the billing period") }
+        return status.displayText
     }
 
     /// Environment variables of an OCD app, sorted for stable display.
@@ -186,20 +186,20 @@ struct Product: Identifiable, Decodable, Sendable, Hashable {
         let cpu = specs["cpu"].text ?? specs["server_type"].text
             ?? specs["cpu_cores"].int.map { "\($0) vCPU" }
             ?? specs["cores"].int.map { "\($0) vCPU" }
-        if let cpu { rows.append(DetailRow("Processor", cpu)) }
+        if let cpu { rows.append(DetailRow(String(localized: "Processor"), cpu)) }
 
         let ram = specs["ram"].text
             ?? specs["ram_mb"].int.map(\.megabytesText)
             ?? specs["memory_gb"].int.map { "\($0) GB" }
-        if let ram { rows.append(DetailRow("Memory", ram)) }
+        if let ram { rows.append(DetailRow(String(localized: "Memory"), ram)) }
 
         let disk = specs["disk"].text
             ?? specs["disk_gb"].int.map { "\($0) GB" }
             ?? specs["storage_gb"].int.map { "\($0) GB" }
-        if let disk { rows.append(DetailRow("Storage", disk)) }
+        if let disk { rows.append(DetailRow(String(localized: "Storage"), disk)) }
 
-        if let location = specs["location"].text { rows.append(DetailRow("Location", location)) }
-        if let os = specs["os"].text { rows.append(DetailRow("Operating system", os)) }
+        if let location = specs["location"].text { rows.append(DetailRow(String(localized: "Location"), location)) }
+        if let os = specs["os"].text { rows.append(DetailRow(String(localized: "Operating System"), os)) }
         return rows
     }
 }

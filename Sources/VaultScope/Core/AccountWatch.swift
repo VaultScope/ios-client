@@ -86,31 +86,31 @@ enum AccountWatch {
             let name = service.displayName
             let link = DeepLink.service(service.id)
             if service.status == "suspended" {
-                notes.append(Note(key: "s:\(service.id)", title: "\(name) was suspended", body: "Open the service to see why.", link: link))
+                notes.append(Note(key: "s:\(service.id)", title: String(localized: "\(name) was suspended"), body: String(localized: "Open the service to see why."), link: link))
             } else if service.status == "terminated", !old.isEmpty {
-                notes.append(Note(key: "s:\(service.id)", title: "\(name) has ended", body: "The service was terminated.", link: link))
+                notes.append(Note(key: "s:\(service.id)", title: String(localized: "\(name) has ended"), body: String(localized: "The service was terminated."), link: link))
             } else if service.isRunning, old.isEmpty || ["pending", "provisioning", "installing", "suspended"].contains(old) {
-                let body = old == "suspended" ? "The service is active again." : "Your new service is up and running."
-                notes.append(Note(key: "s:\(service.id)", title: "\(name) is ready", body: body, link: link))
+                let body = old == "suspended" ? String(localized: "The service is active again.") : String(localized: "Your new service is up and running.")
+                notes.append(Note(key: "s:\(service.id)", title: String(localized: "\(name) is ready"), body: body, link: link))
             }
         }
         for ticket in tickets {
             guard let old = before["t:\(ticket.id)"], old != ticketState(ticket) else { continue }
             let oldStatus = old.split(separator: "|").first.map(String.init) ?? ""
             if ticket.awaitsCustomer {
-                notes.append(Note(key: "t:\(ticket.id)", title: "Support replied", body: ticket.subject, link: .ticket(ticket.id)))
+                notes.append(Note(key: "t:\(ticket.id)", title: String(localized: "Support replied"), body: ticket.subject, link: .ticket(ticket.id)))
             } else if ticket.isClosed, oldStatus != "closed" {
-                notes.append(Note(key: "t:\(ticket.id)", title: "Ticket closed", body: ticket.subject, link: .ticket(ticket.id)))
+                notes.append(Note(key: "t:\(ticket.id)", title: String(localized: "Ticket closed"), body: ticket.subject, link: .ticket(ticket.id)))
             }
         }
         for invoice in invoices {
             let old = before["i:\(invoice.id)"] ?? ""
             guard old != invoice.status else { continue }
             if invoice.isOverdue {
-                notes.append(Note(key: "i:\(invoice.id)", title: "Invoice overdue", body: "\(invoice.number) · \(invoice.total.formatted)", link: .billing))
+                notes.append(Note(key: "i:\(invoice.id)", title: String(localized: "Invoice overdue"), body: "\(invoice.number) · \(invoice.total.formatted)", link: .billing))
             } else if old.isEmpty, invoice.isOpen {
-                let due = invoice.dueDate.map { " · due \($0.shortDate)" } ?? ""
-                notes.append(Note(key: "i:\(invoice.id)", title: "New invoice", body: "\(invoice.number) · \(invoice.total.formatted)\(due)", link: .billing))
+                let due = invoice.dueDate.map { " · " + String(localized: "due \($0.shortDate)") } ?? ""
+                notes.append(Note(key: "i:\(invoice.id)", title: String(localized: "New invoice"), body: "\(invoice.number) · \(invoice.total.formatted)\(due)", link: .billing))
             }
         }
 

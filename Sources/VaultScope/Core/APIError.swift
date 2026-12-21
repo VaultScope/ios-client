@@ -14,19 +14,19 @@ enum APIError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .offline:
-            return "You're offline. Check your connection and try again."
+            return String(localized: "You're offline. Check your connection and try again.")
         case .unauthorized:
-            return "Your session has expired. Please sign in again."
+            return String(localized: "Your session has expired. Please sign in again.")
         case .forbidden(let message):
             return message
         case .notFound(let message):
             return message
         case .rateLimited:
-            return "Too many requests. Please wait a moment and try again."
+            return String(localized: "Too many requests. Please wait a moment and try again.")
         case .server(_, let message):
             return message
         case .decoding:
-            return "VaultScope returned an unexpected response."
+            return String(localized: "VaultScope returned an unexpected response.")
         case .transport(let message):
             return message
         case .invalid(let message):

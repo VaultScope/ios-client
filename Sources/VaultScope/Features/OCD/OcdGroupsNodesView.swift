@@ -74,7 +74,7 @@ struct OcdGroupsView: View {
 
     private func subtitle(_ group: OcdGroup) -> String {
         let count = group.serviceIds.count
-        let apps = count == 1 ? "1 app" : "\(count) apps"
+        let apps = count == 1 ? String(localized: "1 app") : String(localized: "\(count) apps")
         if let node = group.targetNodeName { return "\(apps) · \(node)" }
         return apps
     }
@@ -272,7 +272,7 @@ struct OcdNodesView: View {
                                     if workingID == node.id { ProgressView() }
                                 }
                                 HStack(spacing: 6) {
-                                    StatusLabel(title: node.status.humanized, tone: node.isVerified ? .good : .warning)
+                                    StatusLabel(title: node.status.displayText, tone: node.isVerified ? .good : .warning)
                                     Text("· \(node.hostIP):\(node.sshPort)")
                                 }
                                 .font(.subheadline)

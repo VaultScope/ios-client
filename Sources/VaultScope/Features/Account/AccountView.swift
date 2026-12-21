@@ -278,7 +278,7 @@ struct ProfileEditView: View {
         do {
             let result = try await APIClient.shared.verifyVAT(draft.vatId.trimmed)
             vatMessage = result.valid
-                ? "Valid\(result.companyName.map { " · \($0)" } ?? "")"
+                ? String(localized: "Valid") + (result.companyName.map { " · \($0)" } ?? "")
                 : result.message
             await app.refreshProfile()
         } catch is CancellationError {

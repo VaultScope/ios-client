@@ -1,0 +1,3 @@
+/* Permission prompts. English is also the text in Info.plist. */
+"NSFaceIDUsageDescription" = "VaultScope uses Face ID to unlock the app and protect your account.";
+"NSPhotoLibraryUsageDescription" = "Choose screenshots or photos to attach to support tickets.";

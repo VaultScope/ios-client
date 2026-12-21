@@ -70,8 +70,9 @@ xtool auth login
 ```text
 VaultScope-iOS/
 ├── Package.swift          Swift package (iOS 18, Swift 6 language mode)
-├── xtool.yml              Bundle id and icon for xtool
-├── Info.plist             Display name, Face ID usage text
+├── xtool.yml              Bundle id, icon and localization folders for xtool
+├── Info.plist             Display name, Face ID usage text, supported languages
+├── Localization/          en.lproj and de.lproj (UI strings, permission prompts)
 ├── AppIcon.png            1024 px app icon
 ├── xtool.sh               Build and install helper
 └── Sources/VaultScope/
@@ -81,6 +82,15 @@ VaultScope-iOS/
     └── Features/
         ├── Auth/  Home/  Services/  OCD/  Support/  Account/
 ```
+
+## Languages
+
+The app is in English and German and follows the iPhone's language (or the per-app language in Settings › VaultScope). German uses the formal "Sie", like vaultscope.de/de, and website links open the German pages.
+
+- The English text in the code is the key. SwiftUI looks up literals in `Text`, `Button`, `Label` and the like on its own; text built in code uses `String(localized:)`.
+- German strings live in `Localization/de.lproj/Localizable.strings`. A new string needs a line there, with the same placeholders (`%@` for text, `%lld` for numbers).
+- Status, category and activity values from the API are translated in `String.displayText` (`Core/Format.swift`). Unknown values fall back to a readable form of the raw value.
+- Server messages (for example a validation error) are shown as the API sends them.
 
 ## How it talks to VaultScope
 

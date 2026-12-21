@@ -104,9 +104,9 @@ struct HomeView: View {
 
     private var greeting: String {
         if let first = app.profile?.name.split(separator: " ").first {
-            return "Hello, \(first)"
+            return String(localized: "Hello, \(String(first))")
         }
-        return "Home"
+        return String(localized: "Home")
     }
 
     @ViewBuilder
@@ -118,24 +118,24 @@ struct HomeView: View {
                         AttentionRow(
                             symbol: "exclamationmark.triangle",
                             tint: .red,
-                            title: summary.overdueInvoices == 1 ? "1 overdue invoice" : "\(summary.overdueInvoices) overdue invoices",
-                            detail: "\(summary.amountDue.formatted) due"
+                            title: summary.overdueInvoices == 1 ? String(localized: "1 overdue invoice") : String(localized: "\(summary.overdueInvoices) overdue invoices"),
+                            detail: String(localized: "\(summary.amountDue.formatted) due")
                         )
                     }
                 }
                 ForEach(suspended) { service in
                     NavigationLink(value: HomeRoute.service(service.id)) {
-                        AttentionRow(symbol: "pause.circle", tint: .orange, title: "\(service.displayName) is suspended", detail: "Open to see why")
+                        AttentionRow(symbol: "pause.circle", tint: .orange, title: String(localized: "\(service.displayName) is suspended"), detail: String(localized: "Open to see why"))
                     }
                 }
                 ForEach(waitingTickets) { ticket in
                     NavigationLink(value: HomeRoute.ticket(ticket.id)) {
-                        AttentionRow(symbol: "bubble.left", tint: .blue, title: "Support is waiting for you", detail: ticket.subject)
+                        AttentionRow(symbol: "bubble.left", tint: .blue, title: String(localized: "Support is waiting for you"), detail: ticket.subject)
                     }
                 }
                 ForEach(cancelling) { service in
                     NavigationLink(value: HomeRoute.service(service.id)) {
-                        AttentionRow(symbol: "calendar.badge.clock", tint: .orange, title: "\(service.displayName) is ending", detail: "Cancelled at the end of the billing period")
+                        AttentionRow(symbol: "calendar.badge.clock", tint: .orange, title: String(localized: "\(service.displayName) is ending"), detail: String(localized: "Cancelled at the end of the billing period"))
                     }
                 }
             }
@@ -173,7 +173,7 @@ struct HomeView: View {
             Section {
                 ForEach(entries) { entry in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(entry.target.isEmpty ? entry.action.humanized : "\(entry.action.humanized) · \(entry.target)")
+                        Text(entry.target.isEmpty ? entry.action.displayText : "\(entry.action.displayText) · \(entry.target)")
                             .lineLimit(2)
                         if let date = entry.createdAt {
                             Text(date.relative)

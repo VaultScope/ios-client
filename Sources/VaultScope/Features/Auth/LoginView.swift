@@ -136,7 +136,7 @@ struct LoginView: View {
                 } else {
                     Button("Forgot Password?") { showForgotPassword = true }
                 }
-                Link("Create an Account", destination: URL(string: "https://vaultscope.de/register")!)
+                Link("Create an Account", destination: Website.url("/register"))
             }
         }
         .scrollDismissesKeyboard(.interactively)

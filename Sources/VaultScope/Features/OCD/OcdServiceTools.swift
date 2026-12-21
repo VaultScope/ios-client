@@ -104,7 +104,7 @@ struct OcdDatabasesView: View {
         do {
             _ = try await APIClient.shared.ocdResetDatabasePassword(serviceID: service.id, databaseID: database.id)
             feedback += 1
-            notice = "The password for \(database.database) was changed. View the new password in the OCD Panel."
+            notice = String(localized: "The password for \(database.database) was changed. View the new password in the OCD Panel.")
         } catch is CancellationError {
         } catch {
             errorMessage = error.localizedDescription
@@ -306,8 +306,8 @@ struct OcdUpdatesView: View {
         ResourceView(resource: version) { info in
             List {
                 Section {
-                    ValueRow("Installed", info.deployed ?? "Unknown")
-                    ValueRow("Latest", info.latest ?? "Unknown")
+                    ValueRow("Installed", info.deployed ?? String(localized: "Unknown", comment: "Status"))
+                    ValueRow("Latest", info.latest ?? String(localized: "Unknown", comment: "Status"))
                     if let note = info.note {
                         Text(note).font(.footnote).foregroundStyle(.secondary)
                     }
@@ -384,11 +384,11 @@ struct OcdGroupPickerView: View {
         ResourceView(resource: groups) { list in
             List {
                 Section {
-                    row(title: "No Group", subtitle: nil, id: nil)
+                    row(title: String(localized: "No Group"), subtitle: nil, id: nil)
                     ForEach(list) { group in
                         row(
                             title: group.name,
-                            subtitle: group.targetNodeName.map { "Runs on \($0)" },
+                            subtitle: group.targetNodeName.map { String(localized: "Runs on \($0)") },
                             id: group.id
                         )
                     }

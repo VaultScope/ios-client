@@ -15,29 +15,29 @@ enum KeyPermissions {
     }
 
     static let groups: [Group] = [
-        Group(id: "services", label: "Services", permissions: [
-            Permission(id: "services:read", label: "View services"),
-            Permission(id: "services:power", label: "Power actions"),
-            Permission(id: "services:manage", label: "Manage lifecycle"),
+        Group(id: "services", label: String(localized: "Services"), permissions: [
+            Permission(id: "services:read", label: String(localized: "View services")),
+            Permission(id: "services:power", label: String(localized: "Power actions")),
+            Permission(id: "services:manage", label: String(localized: "Manage lifecycle")),
         ]),
-        Group(id: "ocd", label: "OCD Apps", permissions: [
-            Permission(id: "ocd:read", label: "View OCD"),
-            Permission(id: "ocd:manage", label: "Manage OCD"),
+        Group(id: "ocd", label: String(localized: "OCD Apps"), permissions: [
+            Permission(id: "ocd:read", label: String(localized: "View OCD")),
+            Permission(id: "ocd:manage", label: String(localized: "Manage OCD")),
         ]),
-        Group(id: "orders", label: "Orders", permissions: [
-            Permission(id: "orders:ocd", label: "Order OCD apps"),
-            Permission(id: "orders:create", label: "Order any product"),
+        Group(id: "orders", label: String(localized: "Orders"), permissions: [
+            Permission(id: "orders:ocd", label: String(localized: "Order OCD apps")),
+            Permission(id: "orders:create", label: String(localized: "Order any product")),
         ]),
-        Group(id: "billing", label: "Billing", permissions: [
-            Permission(id: "billing:read", label: "View billing"),
-            Permission(id: "billing:pay", label: "Pay and buy add-ons"),
+        Group(id: "billing", label: String(localized: "Billing"), permissions: [
+            Permission(id: "billing:read", label: String(localized: "View billing")),
+            Permission(id: "billing:pay", label: String(localized: "Pay and buy add-ons")),
         ]),
-        Group(id: "support", label: "Support", permissions: [
-            Permission(id: "tickets:read", label: "Read tickets"),
-            Permission(id: "tickets:write", label: "Write tickets"),
+        Group(id: "support", label: String(localized: "Support"), permissions: [
+            Permission(id: "tickets:read", label: String(localized: "Read tickets")),
+            Permission(id: "tickets:write", label: String(localized: "Write tickets")),
         ]),
-        Group(id: "account", label: "Account", permissions: [
-            Permission(id: "account:read", label: "View account"),
+        Group(id: "account", label: String(localized: "Account"), permissions: [
+            Permission(id: "account:read", label: String(localized: "View account")),
         ]),
     ]
 
@@ -52,20 +52,20 @@ enum KeyPermissions {
     }
 
     static let presets: [Preset] = [
-        Preset(id: "read-only", label: "Read Only",
-               detail: "See services, apps, invoices and tickets. Can't change anything.",
+        Preset(id: "read-only", label: String(localized: "Read Only"),
+               detail: String(localized: "See services, apps, invoices and tickets. Can't change anything."),
                scopes: ["account:read", "billing:read", "ocd:read", "services:read", "tickets:read"], channels: ["api", "mcp"]),
-        Preset(id: "operate", label: "Operate Services",
-               detail: "Power actions, logs, environment and domains. No ordering or billing.",
+        Preset(id: "operate", label: String(localized: "Operate Services"),
+               detail: String(localized: "Power actions, logs, environment and domains. No ordering or billing."),
                scopes: ["ocd:manage", "ocd:read", "services:power", "services:read"], channels: ["api", "mcp"]),
-        Preset(id: "support", label: "Support Only",
-               detail: "Read and write tickets; sees services to reference them.",
+        Preset(id: "support", label: String(localized: "Support Only"),
+               detail: String(localized: "Read and write tickets; sees services to reference them."),
                scopes: ["services:read", "tickets:read", "tickets:write"], channels: ["api", "mcp"]),
-        Preset(id: "mcp", label: "MCP Only (Full)",
-               detail: "Everything, but only through the hosted VaultScope MCP server.",
+        Preset(id: "mcp", label: String(localized: "MCP Only (Full)"),
+               detail: String(localized: "Everything, but only through the hosted VaultScope MCP server."),
                scopes: all, channels: ["mcp"]),
-        Preset(id: "api", label: "API Only (Full)",
-               detail: "Everything, but only for direct REST calls.",
+        Preset(id: "api", label: String(localized: "API Only (Full)"),
+               detail: String(localized: "Everything, but only for direct REST calls."),
                scopes: all, channels: ["api"]),
     ]
 
@@ -91,7 +91,7 @@ enum KeyPermissions {
     }
 
     static func describe(_ scopes: [String]) -> String {
-        if scopes.contains("full") { return "Full access" }
+        if scopes.contains("full") { return String(localized: "Full access") }
         let labels = Dictionary(uniqueKeysWithValues: groups.flatMap { $0.permissions }.map { ($0.id, $0.label) })
         return scopes.map { labels[$0] ?? $0 }.joined(separator: ", ")
     }
@@ -178,8 +178,8 @@ struct APIKeysView: View {
     private func footer(_ key: APIKey) -> String {
         var parts: [String] = []
         parts.append(key.channels.sorted().map { $0.uppercased() }.joined(separator: " + "))
-        if let used = key.lastUsedAt { parts.append("Used \(used.relative)") } else { parts.append("Never used") }
-        if let expires = key.expiresAt { parts.append("Expires \(expires.shortDate)") }
+        if let used = key.lastUsedAt { parts.append(String(localized: "Used \(used.relative)")) } else { parts.append(String(localized: "Never used")) }
+        if let expires = key.expiresAt { parts.append(String(localized: "Expires \(expires.shortDate)")) }
         return parts.joined(separator: " · ")
     }
 
@@ -322,7 +322,7 @@ private struct NewKeyTokenSheet: View {
         NavigationStack {
             List {
                 Section {
-                    Text(key.token ?? "Unavailable")
+                    Text(key.token ?? String(localized: "Unavailable"))
                         .font(.body.monospaced())
                         .textSelection(.enabled)
                     Button(copied ? "Copied" : "Copy Key", systemImage: copied ? "checkmark" : "doc.on.doc") {
@@ -387,7 +387,7 @@ struct DiscordView: View {
                 } else {
                     Section {
                         Text("Link Discord to get customer roles on the VaultScope server.")
-                        Link(destination: URL(string: "https://vaultscope.de/dashboard/discord")!) {
+                        Link(destination: Website.url("/dashboard/discord")) {
                             Label("Link on vaultscope.de", systemImage: "safari")
                         }
                     } footer: {
@@ -447,10 +447,10 @@ struct PrivacyView: View {
             }
 
             Section {
-                Link(destination: URL(string: "https://vaultscope.de/legal/privacy")!) {
+                Link(destination: Website.url("/legal/privacy")) {
                     Label("Privacy Policy", systemImage: "hand.raised")
                 }
-                Link(destination: URL(string: "https://vaultscope.de/legal/terms")!) {
+                Link(destination: Website.url("/legal/terms")) {
                     Label("Terms of Service", systemImage: "doc.text")
                 }
             }
@@ -488,6 +488,7 @@ struct PrivacyView: View {
 }
 
 private struct DeleteAccountSheet: View {
+    private static let confirmWord = String(localized: "DELETE", comment: "Word the user types to confirm deleting the account")
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
 
@@ -497,7 +498,7 @@ private struct DeleteAccountSheet: View {
     @State private var errorMessage: String?
 
     private var canDelete: Bool {
-        !password.isEmpty && confirmation.trimmed.uppercased() == "DELETE" && !isWorking
+        !password.isEmpty && confirmation.trimmed.uppercased() == Self.confirmWord.uppercased() && !isWorking
     }
 
     var body: some View {
@@ -510,7 +511,7 @@ private struct DeleteAccountSheet: View {
                 Section {
                     SecureField("Account password", text: $password)
                         .textContentType(.password)
-                    TextField("Type DELETE to confirm", text: $confirmation)
+                    TextField("Type \(Self.confirmWord) to confirm", text: $confirmation)
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
                 }
@@ -585,7 +586,7 @@ struct AppSettingsView: View {
 
             Section {
                 LabeledContent("Version", value: Self.versionText)
-                Link(destination: URL(string: "https://vaultscope.de")!) {
+                Link(destination: Website.url()) {
                     Label("vaultscope.de", systemImage: "safari")
                 }
                 Link(destination: URL(string: "https://status.vaultscope.de")!) {

@@ -2,3 +2,7 @@ version: 1
 bundleID: com.vaultscope.client
 infoPath: Info.plist
 iconPath: AppIcon.png
+# Localizations, copied into the app bundle root where iOS looks for them.
+resources:
+  - Localization/en.lproj
+  - Localization/de.lproj

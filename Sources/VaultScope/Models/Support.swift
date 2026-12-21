@@ -36,13 +36,7 @@ struct Ticket: Identifiable, Decodable, Sendable, Hashable {
     var awaitsCustomer: Bool { status == "waiting_customer" }
 
     var statusTitle: String {
-        switch status {
-        case "open": return "Open"
-        case "in_progress": return "In Progress"
-        case "waiting_customer": return "Awaiting Your Reply"
-        case "closed": return "Closed"
-        default: return status.humanized
-        }
+        status.displayText
     }
 }
 
@@ -81,7 +75,7 @@ struct TicketMessage: Identifiable, Decodable, Sendable, Hashable {
             guard let url = item["url"].text else { return nil }
             return TicketAttachment(
                 url: url,
-                filename: item["filename"].text ?? "Attachment",
+                filename: item["filename"].text ?? String(localized: "Attachment"),
                 contentType: item["content_type"].text ?? ""
             )
         }

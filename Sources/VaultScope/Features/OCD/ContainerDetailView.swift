@@ -140,7 +140,7 @@ struct ContainerDetailView: View {
             if let list = ports.value, !list.isEmpty {
                 Section("Connect") {
                     ForEach(list) { port in
-                        ValueRow(port.isPrimary ? "Game Address" : port.role.humanized, "\(port.ip):\(port.port)", monospaced: true)
+                        ValueRow(port.isPrimary ? String(localized: "Game Address") : port.role.displayText, "\(port.ip):\(port.port)", monospaced: true)
                     }
                 }
             }

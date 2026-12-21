@@ -104,8 +104,8 @@ struct SecurityView: View {
     }
 
     private func passkeyDetail(_ passkey: Passkey) -> String {
-        if let used = passkey.lastUsedAt { return "Last used \(used.relative)" }
-        if let created = passkey.createdAt { return "Added \(created.shortDate)" }
+        if let used = passkey.lastUsedAt { return String(localized: "Last used \(used.relative)") }
+        if let created = passkey.createdAt { return String(localized: "Added \(created.shortDate)") }
         return ""
     }
 

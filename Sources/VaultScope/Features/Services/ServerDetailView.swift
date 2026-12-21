@@ -102,8 +102,9 @@ struct ServerDetailView: View {
 
     private func specRows(_ service: Service) -> [DetailRow] {
         var rows = product?.specRows ?? []
-        if let os = service.config["os_template"].text, !rows.contains(where: { $0.label == "Operating system" }) {
-            rows.append(DetailRow("Operating system", os))
+        let osLabel = String(localized: "Operating System")
+        if let os = service.config["os_template"].text, !rows.contains(where: { $0.label == osLabel }) {
+            rows.append(DetailRow(osLabel, os))
         }
         return rows
     }

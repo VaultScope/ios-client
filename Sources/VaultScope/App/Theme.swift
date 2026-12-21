@@ -89,23 +89,33 @@ extension Invoice {
 }
 
 /// A row that shows a label and a value, selectable for copying.
+/// A literal label is localized (like `Text`); a `String` label is shown as is.
 struct ValueRow: View {
-    let label: String
+    let label: Text
     let value: String
     var monospaced = false
 
-    init(_ label: String, _ value: String, monospaced: Bool = false) {
-        self.label = label
+    init(_ label: LocalizedStringKey, _ value: String, monospaced: Bool = false) {
+        self.label = Text(label)
+        self.value = value
+        self.monospaced = monospaced
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ label: S, _ value: String, monospaced: Bool = false) {
+        self.label = Text(label)
         self.value = value
         self.monospaced = monospaced
     }
 
     var body: some View {
-        LabeledContent(label) {
+        LabeledContent {
             Text(value)
                 .font(monospaced ? .body.monospaced() : .body)
                 .textSelection(.enabled)
                 .multilineTextAlignment(.trailing)
+        } label: {
+            label
         }
         .contextMenu {
             Button("Copy", systemImage: "doc.on.doc") {

@@ -12,10 +12,10 @@ enum PowerAction: String, Sendable, CaseIterable {
 
     var title: String {
         switch self {
-        case .start: return "Start"
-        case .stop: return "Stop"
-        case .restart: return "Restart"
-        case .kill: return "Force Stop"
+        case .start: return String(localized: "Start")
+        case .stop: return String(localized: "Stop")
+        case .restart: return String(localized: "Restart")
+        case .kill: return String(localized: "Force Stop")
         }
     }
 
@@ -30,10 +30,10 @@ enum PowerAction: String, Sendable, CaseIterable {
 
     var progressMessage: String {
         switch self {
-        case .start: return "Starting…"
-        case .stop: return "Stopping…"
-        case .restart: return "Restarting…"
-        case .kill: return "Stopping…"
+        case .start: return String(localized: "Starting…")
+        case .stop: return String(localized: "Stopping…")
+        case .restart: return String(localized: "Restarting…")
+        case .kill: return String(localized: "Stopping…")
         }
     }
 }

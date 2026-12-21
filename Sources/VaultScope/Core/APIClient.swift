@@ -143,13 +143,13 @@ actor APIClient {
         allowCSRFRefresh: Bool
     ) async throws -> Data {
         guard var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false) else {
-            throw APIError.invalid("Invalid server address.")
+            throw APIError.invalid(String(localized: "Invalid server address."))
         }
         components.path = path
         if !query.isEmpty {
             components.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         }
-        guard let url = components.url else { throw APIError.invalid("Invalid request.") }
+        guard let url = components.url else { throw APIError.invalid(String(localized: "Invalid request.")) }
 
         var request = URLRequest(url: url)
         request.httpMethod = method.rawValue
@@ -182,7 +182,7 @@ actor APIClient {
             }
         }
         guard let http = response as? HTTPURLResponse else {
-            throw APIError.transport("Invalid server response.")
+            throw APIError.transport(String(localized: "Invalid server response."))
         }
 
         switch http.statusCode {
@@ -193,7 +193,7 @@ actor APIClient {
                 onUnauthorized?()
                 throw APIError.unauthorized
             }
-            throw APIError.server(status: 401, message: Self.message(from: data) ?? "Invalid email or password.")
+            throw APIError.server(status: 401, message: Self.message(from: data) ?? String(localized: "Invalid email or password."))
         case 403:
             if needsCSRF, allowCSRFRefresh {
                 csrfToken = nil
@@ -202,15 +202,15 @@ actor APIClient {
                     authenticated: authenticated, allowCSRFRefresh: false
                 )
             }
-            throw APIError.forbidden(Self.message(from: data) ?? "You don't have permission to do that.")
+            throw APIError.forbidden(Self.message(from: data) ?? String(localized: "You don't have permission to do that."))
         case 404:
-            throw APIError.notFound(Self.message(from: data) ?? "Not found.")
+            throw APIError.notFound(Self.message(from: data) ?? String(localized: "Not found."))
         case 429:
             throw APIError.rateLimited
         default:
             throw APIError.server(
                 status: http.statusCode,
-                message: Self.message(from: data) ?? "Something went wrong (\(http.statusCode))."
+                message: Self.message(from: data) ?? String(localized: "Something went wrong (\(http.statusCode)).")
             )
         }
     }

@@ -12,7 +12,7 @@ enum BiometricAuth {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
         case .opticID: return "Optic ID"
-        default: return "Passcode"
+        default: return String(localized: "Passcode")
         }
     }
 
@@ -159,7 +159,7 @@ final class AppModel {
 
     func unlock() async {
         guard isLocked else { return }
-        if await BiometricAuth.authenticate(reason: "Unlock VaultScope") {
+        if await BiometricAuth.authenticate(reason: String(localized: "Unlock VaultScope")) {
             isLocked = false
         }
     }

@@ -77,7 +77,7 @@ struct BillingView: View {
                 }
 
                 Section {
-                    Link(destination: URL(string: "https://vaultscope.de/dashboard/profile/billing")!) {
+                    Link(destination: Website.url("/dashboard/profile/billing")) {
                         Label("Open Billing on vaultscope.de", systemImage: "safari")
                     }
                 }
@@ -91,8 +91,8 @@ struct BillingView: View {
 
     private func detail(_ subscription: BillingSubscription) -> String {
         let date = subscription.nextDateValue?.shortDate ?? subscription.nextDate
-        if subscription.cancelAtPeriodEnd { return "Ends \(date)" }
-        return "Renews \(date)"
+        if subscription.cancelAtPeriodEnd { return String(localized: "Ends \(date)") }
+        return String(localized: "Renews \(date)")
     }
 }
 
@@ -150,9 +150,9 @@ private struct InvoiceRow: View {
                 Text(invoice.number)
                     .font(.body.monospaced())
                 HStack(spacing: 6) {
-                    StatusLabel(title: invoice.status.humanized, tone: invoice.tone)
+                    StatusLabel(title: invoice.status.displayText, tone: invoice.tone)
                     if let date = invoice.isPaid ? invoice.paidAt : invoice.dueDate {
-                        Text("· \(invoice.isPaid ? "Paid" : "Due") \(date.shortDate)")
+                        Text(invoice.isPaid ? "· Paid \(date.shortDate)" : "· Due \(date.shortDate)")
                     }
                 }
                 .font(.subheadline)
@@ -171,7 +171,7 @@ struct InvoiceDetailView: View {
         List {
             Section {
                 LabeledContent("Status") {
-                    StatusLabel(title: invoice.status.humanized, tone: invoice.tone)
+                    StatusLabel(title: invoice.status.displayText, tone: invoice.tone)
                 }
                 if let issued = invoice.issueDate { ValueRow("Issued", issued.shortDate) }
                 if let due = invoice.dueDate { ValueRow("Due", due.shortDate) }
@@ -191,7 +191,7 @@ struct InvoiceDetailView: View {
             if !invoice.taxRegime.isEmpty || !invoice.notes.isEmpty {
                 Section("Notes") {
                     if !invoice.taxRegime.isEmpty {
-                        Text(invoice.taxRegime.humanized).font(.footnote).foregroundStyle(.secondary)
+                        Text(invoice.taxRegime.displayText).font(.footnote).foregroundStyle(.secondary)
                     }
                     if !invoice.notes.isEmpty {
                         Text(invoice.notes).font(.footnote)
@@ -209,7 +209,7 @@ struct InvoiceDetailView: View {
 
             if invoice.isOpen {
                 Section {
-                    Link(destination: URL(string: "https://vaultscope.de/dashboard/profile/billing")!) {
+                    Link(destination: Website.url("/dashboard/profile/billing")) {
                         Label("Pay on vaultscope.de", systemImage: "safari")
                     }
                 } footer: {
@@ -266,7 +266,7 @@ struct InvoicePDFView: View {
         do {
             let data = try await APIClient.shared.invoicePDF(id: invoice.id)
             guard let pdf = PDFDocument(data: data) else {
-                errorMessage = "The invoice file couldn't be read."
+                errorMessage = String(localized: "The invoice file couldn't be read.")
                 return
             }
             let safeName = invoice.number.replacingOccurrences(of: "/", with: "-")
@@ -321,7 +321,7 @@ struct BillingEmailsView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(email.email)
                                 StatusLabel(
-                                    title: email.verified ? "Verified" : "Awaiting Verification",
+                                    title: email.verified ? String(localized: "Verified") : String(localized: "Awaiting Verification"),
                                     tone: email.verified ? .good : .warning
                                 )
                                 .font(.subheadline)
@@ -383,7 +383,7 @@ struct BillingEmailsView: View {
         do {
             try await APIClient.shared.addBillingEmail(address)
             feedback += 1
-            notice = "A verification link was sent to \(address)."
+            notice = String(localized: "A verification link was sent to \(address).")
             await emails.load()
         } catch is CancellationError {
         } catch {
@@ -406,7 +406,7 @@ struct BillingEmailsView: View {
         do {
             try await APIClient.shared.resendBillingEmail(id: email.id)
             feedback += 1
-            notice = "Verification link sent to \(email.email)."
+            notice = String(localized: "Verification link sent to \(email.email).")
         } catch is CancellationError {
         } catch {
             errorMessage = error.localizedDescription
@@ -438,7 +438,7 @@ struct ActivityView: View {
                             .lineLimit(3)
                     }
                     HStack(spacing: 6) {
-                        if !entry.category.isEmpty { Text(entry.category.humanized) }
+                        if !entry.category.isEmpty { Text(entry.category.displayText) }
                         if let date = entry.createdAt { Text("· \(date.shortDateTime)") }
                     }
                     .font(.footnote)
@@ -484,7 +484,7 @@ struct ActivityView: View {
     }
 
     private func title(_ entry: ActivityEntry) -> String {
-        let action = entry.action.humanized
+        let action = entry.action.displayText
         return entry.target.isEmpty ? action : "\(action) · \(entry.target)"
     }
 
